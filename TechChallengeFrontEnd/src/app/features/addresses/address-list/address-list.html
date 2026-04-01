@@ -1,0 +1,197 @@
+<section class="panel">
+  <div class="panel-header">
+    <div class="header-copy">
+      <p class="section-tag">Directory</p>
+      <h2>Address entries</h2>
+      <p class="section-copy">Filter the address book and keep the records up to date.</p>
+    </div>
+
+    @if (authService.canEditAddresses()) {
+      <a class="primary-link" routerLink="/addresses/new">Create entry</a>
+    }
+  </div>
+
+  <form class="filters" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+    <label class="field-card">
+      <span>First name</span>
+      <input type="text" formControlName="firstName" placeholder="Search first names" />
+    </label>
+
+    <label class="field-card">
+      <span>Last name</span>
+      <input type="text" formControlName="lastName" placeholder="Search last names" />
+    </label>
+
+    <label class="field-card">
+      <span>Street</span>
+      <input type="text" formControlName="street" placeholder="Search streets" />
+    </label>
+
+    <label class="field-card">
+      <span>City</span>
+      <input type="text" formControlName="city" placeholder="Search cities" />
+    </label>
+
+    <label class="field-card">
+      <span>Country</span>
+      <input type="text" formControlName="country" placeholder="Search countries" />
+    </label>
+
+    <label class="field-card compact-field">
+      <span>Entries per page</span>
+      <select formControlName="pageSize" (change)="applyDisplayOptions()">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field-card compact-field">
+      <span>Sort by</span>
+      <select formControlName="sortBy" (change)="applyDisplayOptions()">
+        <option value="lastName">Last name</option>
+        <option value="firstName">First name</option>
+        <option value="street">Street</option>
+        <option value="city">City</option>
+        <option value="postalCode">Postal code</option>
+        <option value="country">Country</option>
+      </select>
+    </label>
+
+    <label class="field-card compact-field">
+      <span>Direction</span>
+      <select formControlName="sortDirection" (change)="applyDisplayOptions()">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </label>
+
+    <div class="filter-actions field-card action-card">
+      <button type="submit" class="primary-button">Apply filters</button>
+      <button type="button" class="secondary-button" (click)="resetFilters()">Reset</button>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="status error">{{ errorMessage() }}</p>
+  }
+
+  <div class="toolbar-grid">
+    <div class="summary-card">
+      <p class="summary-label">Directory summary</p>
+      <div class="summary-metrics">
+        <div>
+          <strong>{{ totalCount() }}</strong>
+          <span>entries</span>
+        </div>
+        <div>
+          <strong>{{ page() }}</strong>
+          <span>current page</span>
+        </div>
+        <div>
+          <strong>{{ totalPages }}</strong>
+          <span>total pages</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="column-selector field-card" [formGroup]="filtersForm">
+      <div class="column-selector-header">
+        <span>Visible columns</span>
+        <button type="button" class="selector-button" (click)="toggleColumnDropdown()">
+          <span>{{ columnSummary() }}</span>
+          <span class="selector-icon">{{ isColumnDropdownOpen() ? '▲' : '▼' }}</span>
+        </button>
+      </div>
+        @if (isColumnDropdownOpen()) {
+          <div class="column-dropdown">
+            <p class="dropdown-title">Optimize the payload by only requesting the fields you need.</p>
+            <label><input type="checkbox" formControlName="showFirstName" /> First name</label>
+            <label><input type="checkbox" formControlName="showLastName" /> Last name</label>
+            <label><input type="checkbox" formControlName="showStreet" /> Street</label>
+            <label><input type="checkbox" formControlName="showHouseNumber" /> House number</label>
+            <label><input type="checkbox" formControlName="showCity" /> City</label>
+            <label><input type="checkbox" formControlName="showPostalCode" /> Postal code</label>
+            <label><input type="checkbox" formControlName="showCountry" /> Country</label>
+            <button type="button" class="primary-button dropdown-action" (click)="applyColumnSelection()">Apply columns</button>
+          </div>
+        }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="status">Loading entries...</div>
+  } @else if (!entries().length) {
+    <div class="status">No address entries matched the current filters.</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            @if (isColumnVisible('firstname') || isColumnVisible('lastname')) {
+              <th>Name</th>
+            }
+            @if (isColumnVisible('street') || isColumnVisible('housenumber')) {
+              <th>Street</th>
+            }
+            @if (isColumnVisible('city')) {
+              <th>City</th>
+            }
+            @if (isColumnVisible('postalcode')) {
+              <th>Postal code</th>
+            }
+            @if (isColumnVisible('country')) {
+              <th>Country</th>
+            }
+            @if (authService.canEditAddresses()) {
+              <th class="actions-column">Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id) {
+            <tr>
+              @if (isColumnVisible('firstname') || isColumnVisible('lastname')) {
+                <td>
+                  <strong>{{ entry.firstName ?? '' }} {{ entry.lastName ?? '' }}</strong>
+                </td>
+              }
+              @if (isColumnVisible('street') || isColumnVisible('housenumber')) {
+                <td>{{ entry.street ?? '' }} {{ entry.houseNumber ?? '' }}</td>
+              }
+              @if (isColumnVisible('city')) {
+                <td>{{ entry.cityName ?? '' }}</td>
+              }
+              @if (isColumnVisible('postalcode')) {
+                <td>{{ entry.postalCode ?? '' }}</td>
+              }
+              @if (isColumnVisible('country')) {
+                <td>{{ entry.countryName ?? '' }} @if (entry.countryIsoCode) { ({{ entry.countryIsoCode }}) }</td>
+              }
+              @if (authService.canEditAddresses()) {
+                <td class="actions-column">
+                  <a class="table-link" [routerLink]="['/addresses', entry.id, 'edit']">Edit</a>
+                  <button type="button" class="table-button" (click)="deleteEntry(entry)">Delete</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pagination">
+    <button type="button" class="secondary-button" (click)="changePage(page() - 1)" [disabled]="page() === 1 || isLoading()">
+      Previous
+    </button>
+    <div class="page-indicator">Page {{ page() }} of {{ totalPages }}</div>
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="changePage(page() + 1)"
+      [disabled]="page() === totalPages || isLoading()">
+      Next
+    </button>
+  </div>
+</section>

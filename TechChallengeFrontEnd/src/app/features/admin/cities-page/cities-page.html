@@ -1,0 +1,43 @@
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="section-tag">Admin</p>
+      <h2>Cities</h2>
+    </div>
+  </div>
+
+  <form class="editor" [formGroup]="form" (ngSubmit)="submit()">
+    <label><span>Name</span><input type="text" formControlName="name" /></label>
+    <label><span>Postal code</span><input type="text" formControlName="postalCode" /></label>
+    <label>
+      <span>Country</span>
+      <select formControlName="countryId">
+        <option [value]="0">Select country</option>
+        @for (country of countries(); track country.id) {
+          <option [value]="country.id">{{ country.name }} ({{ country.isoCode }})</option>
+        }
+      </select>
+    </label>
+    <div class="actions">
+      <button type="submit">{{ editingId() ? 'Save city' : 'Add city' }}</button>
+      @if (editingId()) { <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button> }
+    </div>
+  </form>
+
+  @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+  <div class="list">
+    @for (city of cities(); track city.id) {
+      <article class="list-item">
+        <div>
+          <strong>{{ city.name }}</strong>
+          <p>{{ city.postalCode }} - {{ city.countryName }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" (click)="edit(city)">Edit</button>
+          <button type="button" class="secondary" (click)="delete(city)">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+</section>

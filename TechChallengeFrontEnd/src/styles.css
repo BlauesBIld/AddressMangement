@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+  --page-bg-top: #f6efe2;
+  --page-bg-bottom: #dce7ea;
+  --ink-strong: #132833;
+  --ink-soft: #5d7380;
+  --line-soft: #d5e1e7;
+  --line-strong: #b8cad3;
+  --card-bg: rgba(255, 255, 255, 0.82);
+  --card-bg-strong: rgba(255, 255, 255, 0.94);
+  --accent: #0f556a;
+  --accent-soft: #d7e8ef;
+  --warm: #c5863b;
+  --danger-soft: #f7e0d8;
+  --danger-ink: #8d4226;
+  --shadow-lg: 0 22px 55px rgba(18, 39, 49, 0.12);
+  --shadow-md: 0 14px 32px rgba(18, 39, 49, 0.08);
+  background:
+    linear-gradient(180deg, var(--page-bg-top) 0%, #edf2f4 45%, var(--page-bg-bottom) 100%);
+  color: var(--ink-strong);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(197, 134, 59, 0.2), transparent 24%),
+    radial-gradient(circle at left 20%, rgba(15, 85, 106, 0.08), transparent 28%),
+    linear-gradient(180deg, var(--page-bg-top) 0%, #edf2f4 45%, var(--page-bg-bottom) 100%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+input,
+select,
+a {
+  -webkit-tap-highlight-color: transparent;
+}

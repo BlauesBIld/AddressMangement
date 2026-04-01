@@ -1,0 +1,34 @@
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="section-tag">Admin</p>
+      <h2>Countries</h2>
+    </div>
+  </div>
+
+  <form class="editor" [formGroup]="form" (ngSubmit)="submit()">
+    <label><span>Name</span><input type="text" formControlName="name" /></label>
+    <label><span>ISO code</span><input type="text" formControlName="isoCode" /></label>
+    <div class="actions">
+      <button type="submit">{{ editingId() ? 'Save country' : 'Add country' }}</button>
+      @if (editingId()) { <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button> }
+    </div>
+  </form>
+
+  @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+  <div class="list">
+    @for (country of countries(); track country.id) {
+      <article class="list-item">
+        <div>
+          <strong>{{ country.name }}</strong>
+          <p>{{ country.isoCode }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" (click)="edit(country)">Edit</button>
+          <button type="button" class="secondary" (click)="delete(country)">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+</section>

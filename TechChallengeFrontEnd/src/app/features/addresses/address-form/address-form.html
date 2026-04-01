@@ -1,0 +1,104 @@
+<section class="panel">
+  <div class="panel-header">
+    <div class="header-copy">
+      <p class="section-tag">{{ isEditMode() ? 'Update entry' : 'Create entry' }}</p>
+      <h2>{{ isEditMode() ? 'Edit address record' : 'Add a new address record' }}</h2>
+      <p class="section-copy">
+        Capture the required person and location details with the same validation rules as the backend.
+      </p>
+    </div>
+
+    <a class="back-link" routerLink="/addresses">Back to directory</a>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="status error">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <div class="status">Loading address entry...</div>
+  } @else {
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field-card">
+        <span>First name</span>
+        <input type="text" formControlName="firstName" />
+        @if (fieldError('firstName')) {
+          <small>{{ fieldError('firstName') }}</small>
+        }
+      </label>
+
+      <label class="field-card">
+        <span>Last name</span>
+        <input type="text" formControlName="lastName" />
+        @if (fieldError('lastName')) {
+          <small>{{ fieldError('lastName') }}</small>
+        }
+      </label>
+
+      <label class="wide field-card">
+        <span>Street</span>
+        <input type="text" formControlName="street" />
+        @if (fieldError('street')) {
+          <small>{{ fieldError('street') }}</small>
+        }
+      </label>
+
+      <label class="field-card">
+        <span>House number</span>
+        <input type="text" formControlName="houseNumber" />
+        @if (fieldError('houseNumber')) {
+          <small>{{ fieldError('houseNumber') }}</small>
+        }
+      </label>
+
+      <label class="field-card city-field">
+        <span>City</span>
+        <button type="button" class="city-trigger" (click)="toggleCityDropdown()">
+          <span>{{ cityButtonLabel() }}</span>
+          <span class="city-trigger-icon">{{ isCityDropdownOpen() ? '▲' : '▼' }}</span>
+        </button>
+        @if (fieldError('cityId')) {
+          <small>{{ fieldError('cityId') }}</small>
+        }
+        @if (isCityDropdownOpen()) {
+          <div class="city-dropdown">
+            <div class="city-dropdown-header">
+              <input
+                type="text"
+                [formControl]="citySearchControl"
+                placeholder="Search city, postal code, or country"
+                autocomplete="off" />
+              <button type="button" class="close-dropdown" (click)="closeCityDropdown()">Close</button>
+            </div>
+
+            @if (citySearchError()) {
+              <small>{{ citySearchError() }}</small>
+            }
+
+            <div class="city-results">
+              @if (isLoadingCities()) {
+                <p class="city-state">Searching cities...</p>
+              } @else if (!cityResults().length) {
+                <p class="city-state">No cities matched your search.</p>
+              } @else {
+                @for (city of cityResults(); track cityTrackBy($index, city)) {
+                  <button type="button" class="city-result" (click)="selectCity(city)">
+                    <strong>{{ city.name }}</strong>
+                    <span>{{ city.postalCode }} · {{ city.countryName }}</span>
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        }
+      </label>
+
+      <div class="form-actions wide">
+        <button type="submit" class="primary-button" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : submitLabel() }}
+        </button>
+        <a class="secondary-link" routerLink="/addresses">Cancel</a>
+      </div>
+    </form>
+  }
+</section>

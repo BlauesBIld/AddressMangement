@@ -1,0 +1,6 @@
+@TechChallengeBackEnd_HostAddress = http://localhost:5052
+
+GET {{TechChallengeBackEnd_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,59 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div class="hero-copy">
+      <p class="eyebrow">Translogica Tech Challenge</p>
+      <h1>Address Management</h1>
+      <p class="intro">
+        Search, maintain, and review address records with role-based access for guests, editors, and admins.
+      </p>
+
+      <div class="hero-meta">
+        <div class="meta-pill">
+          <span class="meta-label">Signed in as</span>
+          <strong>{{ authService.session()?.username ?? 'Anonymous' }}</strong>
+        </div>
+        <div class="meta-pill role-pill">
+          <span class="meta-label">Role</span>
+          <strong>{{ authService.role() | titlecase }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <nav class="nav-links">
+        <a routerLink="/addresses" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Directory
+        </a>
+        @if (authService.canEditAddresses()) {
+          <a routerLink="/addresses/new" routerLinkActive="active">
+            New Entry
+          </a>
+        }
+        @if (authService.isAdmin()) {
+          <a routerLink="/admin/cities" routerLinkActive="active">
+            Cities
+          </a>
+          <a routerLink="/admin/countries" routerLinkActive="active">
+            Countries
+          </a>
+        }
+      </nav>
+
+      <div class="session-actions">
+        @if (!authService.isAuthenticated()) {
+          <a class="session-link" routerLink="/login" routerLinkActive="active">
+            Login
+          </a>
+        } @else {
+          <button type="button" class="session-button" (click)="logout()">
+            Logout
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="app-content">
+    <router-outlet />
+  </main>
+</div>
